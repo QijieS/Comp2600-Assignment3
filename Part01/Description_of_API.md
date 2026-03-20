@@ -9,9 +9,11 @@ The Marketing Expansion API is a strategic tool designed to support Foomatic's s
 * `GET /v1/territories/{city_name}/neighbors`
     * **Description**: Identifies potential marketing target cities within a specific range of the current city.
     * **Parameter 1**: `city_name`. The salesperson's current city (e.g. `winnipeg`). **Required.**
-    * **Parameter 2**: `range`. The maximum searching distance in kilometers. **Optional** (defaults to 100km).
-    * **Parameter 3**: `fuel_rate`. The current cost per liter used for expense forecasting. **Required.**
+    * **Parameter 2**: `fuel_rate`. The current cost per liter used for expense forecasting. **Required.**
+    * **Parameter 3**: `range`. The maximum searching distance in kilometers. **Optional** (defaults to 100km).
     * **Parameter 4**: `min_population`. Filters out cities below a certain size to ensure a worthwhile market. **Optional.**
+
+<!-- Swapped `fuel_rate` and `range` in order because `range` is optional -->
 
 ## Resources 
 
@@ -33,14 +35,16 @@ The API centers on the **Neighbor** resource. This object represents a potential
 ## Example
 Below is a sample request for a salesperson currently in Winnipeg who wants to see neighboring cities within 150km, filtered by a specific fuel rate.
 
-* **Request**:
+* **Request:**
 `GET /v1/territories/winnipeg/neighbors?range=150&fuel_rate=1.65&min_population=10000`
 
-* **Response**
+* **Response:**
 ```JSON
 {
-  "origin_city": "Winnipeg",
-  "search_radius": "150km",
+  "city_name": "Winnipeg",
+  "range": "150km",
+  "fuel_rate": 1.65,
+  "min_population": 10000,
   "results_found": 2,
   "neighbors": [
     {
@@ -57,3 +61,9 @@ Below is a sample request for a salesperson currently in Winnipeg who wants to s
 }
 ```
 
+<!-- 
+  EDIT: Altered the response to match the parameters' names
+
+  CRITICISM: The Neighbour resources in the response above should have the 
+  same format as the one in the Resources section.
+-->
