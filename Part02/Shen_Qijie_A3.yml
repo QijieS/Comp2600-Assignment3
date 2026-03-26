@@ -1,0 +1,110 @@
+openapi: 3.0.0
+info:
+  title: Foomatic Marketing Expansion API
+  description: >
+    A strategic tool designed to support Foomatic's sales team as they explore 
+    new regional markets. It identifies high-potential neighboring cities 
+    and provides travel logistics including fuel costs and drive times.
+  version: 1.0.0
+
+servers:
+  - url: https://api.foomatic.com/v1
+    description: Production server
+
+paths:
+  /territories/{city_name}/neighbors:
+    get:
+      summary: Retrieve neighboring marketing targets
+      description: >
+        Returns a list of potential target cities within a specified range 
+        of a starting city, filtered by population and inclusive of 
+        estimated fuel costs.
+      parameters:
+        - name: city_name
+          in: path
+          description: The salesperson's current city.
+          required: true
+          schema:
+            type: string
+          example: winnipeg
+        - name: fuel_rate
+          in: query
+          description: Current cost per liter used for expense forecasting.
+          required: true
+          schema:
+            type: number
+            format: float
+          example: 1.65
+        - name: range
+          in: query
+          description: The maximum searching distance in kilometers.
+          required: false
+          schema:
+            type: integer
+            default: 100
+          example: 150
+        - name: min_population
+          in: query
+          description: Filters out cities below a certain size.
+          required: false
+          schema:
+            type: integer
+          example: 10000
+      responses:
+        '200':
+          description: A successful retrieval of neighboring city data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  origin_city:
+                    type: string
+                  range:
+                    type: string
+                  fuel_rate:
+                    type: number
+                  results_found:
+                    type: integer
+                  neighbors:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Neighbor'
+        '400':
+          description: Invalid request parameters
+
+components:
+  schemas:
+    Neighbor:
+      type: object
+      required:
+        - city_name
+        - distance_km
+      properties:
+        city_name:
+          type: string
+          example: Steinbach
+        distance_km:
+          type: number
+          format: float
+          example: 65.2
+        population:
+          type: integer
+          example: 17589
+        travel_logistics:
+          $ref: '#/components/schemas/Logistics'
+        market_priority:
+          type: string
+          enum: [low, medium, high]
+          example: high
+    Logistics:
+      type: object
+      properties:
+        est_fuel_cost:
+          type: number
+          format: float
+          example: 13.04
+        drive_time_hours:
+          type: number
+          format: float
+          example: 0.8
